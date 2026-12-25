@@ -1,0 +1,16 @@
+const $=s=>document.querySelector(s),money=n=>"$"+Number(n).toFixed(0);
+const catalog=[
+[1,"Pulse Ultra Smartwatch",199,"https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&q=85&w=700"],
+[2,"Silence ANC Max",249,"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=85"],
+[3,"Buds Air Pro",129,"https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=300&q=85"],
+[4,"Boom Portable Speaker",79,"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=300&q=85"],
+[5,"Pulse Active Band",149,"https://images.unsplash.com/photo-1544117519-31a4b719223d?auto=format&fit=crop&q=85&w=700"],
+[6,"Nova Ultra 5G",899,"https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&q=85&w=700"],
+[7,"Vision Mirrorless",549,"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=300&q=85"],
+[8,"Retro Mechanical Keyboard",89,"https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=300&q=85"]
+];
+function getCart(){try{return JSON.parse(localStorage.getItem("a1a2-cart"))||[]}catch{return []}}
+function saveCart(c){localStorage.setItem("a1a2-cart",JSON.stringify(c));render()}
+function render(){const cart=getCart(),container=$("#cartItems");$("#cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);if(!cart.length){container.innerHTML='<div class="empty-cart"><h2>Your cart is empty</h2><p>Looks like you have not added anything yet.</p><a class="btn btn-dark" href="index.html#shop">Explore products ↗</a></div>';$("#subtotal").textContent=money(0);$("#total").textContent=money(0);$("#checkoutButton").disabled=true;return}$("#checkoutButton").disabled=false;let total=0;container.innerHTML=cart.map(item=>{const p=catalog.find(x=>x[0]===item.id);if(!p)return "";total+=p[2]*item.qty;return `<article class="cart-row"><img src="${p[3]}" alt="${p[1]}"><div><h3>${p[1]}</h3><small>${money(p[2])} each</small><div class="quantity"><button data-minus="${p[0]}">−</button><span>${item.qty}</span><button data-plus="${p[0]}">+</button></div></div><div><strong>${money(p[2]*item.qty)}</strong><br><button class="remove-btn" data-remove="${p[0]}">Remove</button></div></article>`}).join("");$("#subtotal").textContent=money(total);$("#total").textContent=money(total);container.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>change(+b.dataset.plus,1));container.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>change(+b.dataset.minus,-1));container.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>saveCart(getCart().filter(x=>x.id!==+b.dataset.remove)))}
+function change(id,delta){let c=getCart(),item=c.find(x=>x.id===id);if(item){item.qty+=delta;if(item.qty<=0)c=c.filter(x=>x.id!==id)}saveCart(c)}
+document.addEventListener("DOMContentLoaded",()=>{render();$("#checkoutButton").onclick=()=>{const cart=getCart();if(!cart.length)return;const lines=cart.map(x=>{const p=catalog.find(y=>y[0]===x.id);return `${p[1]} x ${x.qty} — ${money(p[2]*x.qty)}`});const total=cart.reduce((s,x)=>s+catalog.find(y=>y[0]===x.id)[2]*x.qty,0);alert("Demo checkout\n\n"+lines.join("\n")+"\n\nTotal: "+money(total)+"\n\nAdd your store WhatsApp number in cart.js to enable WhatsApp checkout.")}});
